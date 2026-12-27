@@ -1,0 +1,32 @@
+{
+  "name": "c3-clock",
+  "author": "Jorink",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "40C3 Clock",
+    "uuid": "949ebfc4-bce9-4bb9-908e-10f10536230e",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": ["emery", "basalt"],
+    "watchapp": {
+      "watchface": true
+    },
+    "resources": {
+      "media": [
+        {
+          "type": "png",
+          "name": "LOGO_EMERY",
+          "file": "images/logo_emery.png"
+        },
+        {
+          "type": "png",
+          "name": "LOGO_BASALT",
+          "file": "images/logo_basalt.png"
+        }
+      ]
+    }
+  }
+}

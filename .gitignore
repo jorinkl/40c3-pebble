@@ -1,0 +1,19 @@
+# Pebble build output
+build/
+
+# waf lock files
+.lock-waf_*
+
+# emulator logs
+pebble-logs*.txt
+.pebble-logs*
+
+# local agent tooling (installed skill, not part of the projects)
+.agents/
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
