@@ -15,18 +15,19 @@ Everything is derived from the official 40C3 styleguide
 | Styleguide | Value | On the watch (64-colour palette) |
 |---|---|---|
 | Dark | `#031202` | black (below the palette resolution) |
-| Primary green | `#75B54B` | `GColorMayGreen` – logo, minute ticks |
-| Neutral | `#DFEED5` | white – hands, hour markers |
+| Primary green | `#75B54B` | `GColorMayGreen` – logo, minor markers |
+| Neutral | `#DFEED5` | white – hands, quarter-hour markers |
 
 - **Logo**: official `40C3_Logo_0.svg` (CC0), rasterised with ImageMagick and
-  downscaled to 130×170 px (emery) and 90×118 px (basalt). The source SVG is
+  downscaled to 150×196 px (emery) and 107×140 px (basalt). The source SVG is
   kept in `assets/` for reproducibility.
-- **Dial**: thin dark-green ring at the rim with short 12 markers; quarter-hour
-  markers are neutral, the rest green. The markers leave room for the oversized
-  logo, which nearly touches them (≈2 px clearance).
+- **Dial**: the 12 markers sit on the rectangular screen edge (12/3/6/9 in the
+  middle of each side, the rest distributed along the edges at their true
+  angles); there is no circular ring anymore. Quarter-hour markers are neutral,
+  the rest green. The logo nearly touches the 12 and 6 markers (≈2 px).
 - **Hands**: neutral fill with a black outline so they stay readable on top of
-  the logo. The hour hand is shorter (55 % of the radius) and thicker than the
-  minute hand (85 %).
+  the logo. The hour hand is shorter (58 % of the half-width) and thicker than
+  the minute hand (84 %).
 - **Power**: `MINUTE_UNIT` tick timer – no per-second redraw, no floating point.
 
 ## Build
@@ -48,8 +49,9 @@ pebble screenshot --no-open --emulator basalt screenshot_basalt.png
 ## Verified
 
 - Hand angles match the emulator clock (minute ±1°, hour ±1° from rasterisation).
-- Nothing clipped: 2–3 px side margin, 14–17 px top/bottom margin.
-- Heap: 14,456 B used / 0 B leaked (emery), 8,276 B used / 0 B leaked (basalt)
+- Nothing clipped: 3 px margin left/top, 2 px right/bottom; the logo keeps
+  ≈2 px clearance to the 12/6 markers.
+- Heap: 18,312 B used / 0 B leaked (emery), 10,696 B used / 0 B leaked (basalt)
   after repeated installs; no errors in the logs.
 
 ## Files

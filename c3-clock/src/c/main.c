@@ -16,19 +16,22 @@
 
 #if defined(PBL_PLATFORM_BASALT)
 #define LOGO_RESOURCE RESOURCE_ID_LOGO_BASALT
-#define LOGO_W 90
-#define LOGO_H 118
-#define TICK_LEN 5
+#define LOGO_W 107
+#define LOGO_H 140
+#define TICK_LEN 6
 #define CARDINAL_LEN 7
 #define CARDINAL_WIDTH 2
 #else
 #define LOGO_RESOURCE RESOURCE_ID_LOGO_EMERY
-#define LOGO_W 130
-#define LOGO_H 170
-#define TICK_LEN 6
+#define LOGO_W 150
+#define LOGO_H 196
+#define TICK_LEN 7
 #define CARDINAL_LEN 9
 #define CARDINAL_WIDTH 3
 #endif
+
+// Distance between the marker bases and the screen edge.
+#define EDGE_INSET 4
 
 // ---------------------------------------------------------------------------
 // State
@@ -60,36 +63,52 @@ static bool s_have_time;
 // Geometry helpers
 // ---------------------------------------------------------------------------
 
-static int get_ring_radius(GRect bounds) {
+static int get_dial_radius(GRect bounds) {
   int min_dim = bounds.size.w < bounds.size.h ? bounds.size.w : bounds.size.h;
-  return min_dim / 2 - 4;
+  return min_dim / 2;
 }
 
-static GPoint point_on_circle(GPoint center, int radius, int32_t angle) {
-  return GPoint(center.x + (sin_lookup(angle) * radius) / TRIG_MAX_RATIO,
-                center.y - (cos_lookup(angle) * radius) / TRIG_MAX_RATIO);
+// Intersection of the hour ray with the screen edge (inset by EDGE_INSET).
+static GPoint point_on_edge(GRect bounds, GPoint center, int32_t angle) {
+  int32_t s = sin_lookup(angle);
+  int32_t c = cos_lookup(angle);
+  int half_w = bounds.size.w / 2 - EDGE_INSET;
+  int half_h = bounds.size.h / 2 - EDGE_INSET;
+
+  int32_t t = 32767;
+  if (s != 0) {
+    int32_t tw = (half_w * TRIG_MAX_RATIO) / (s < 0 ? -s : s);
+    if (tw < t) t = tw;
+  }
+  if (c != 0) {
+    int32_t th = (half_h * TRIG_MAX_RATIO) / (c < 0 ? -c : c);
+    if (th < t) t = th;
+  }
+
+  return GPoint(center.x + (s * t) / TRIG_MAX_RATIO,
+                center.y - (c * t) / TRIG_MAX_RATIO);
 }
 
 // ---------------------------------------------------------------------------
 // Static dial
 // ---------------------------------------------------------------------------
 
-static void draw_dial(GContext *ctx, GPoint center, int radius) {
-  // Subtle outer ring
-  graphics_context_set_stroke_color(ctx, GColorDarkGreen);
-  graphics_context_set_stroke_width(ctx, 1);
-  graphics_draw_circle(ctx, center, radius);
-
+static void draw_dial(GContext *ctx, GRect bounds, GPoint center) {
   for (int i = 0; i < 12; i++) {
     int32_t angle = (i * TRIG_MAX_ANGLE) / 12;
     bool cardinal = (i % 3) == 0;
     int length = cardinal ? CARDINAL_LEN : TICK_LEN;
 
+    int32_t s = sin_lookup(angle);
+    int32_t c = cos_lookup(angle);
+    GPoint outer = point_on_edge(bounds, center, angle);
+    GPoint inner = GPoint(outer.x - (s * length) / TRIG_MAX_RATIO,
+                          outer.y + (c * length) / TRIG_MAX_RATIO);
+
     graphics_context_set_stroke_color(ctx,
                                        cardinal ? GColorWhite : GColorMayGreen);
     graphics_context_set_stroke_width(ctx, cardinal ? CARDINAL_WIDTH : 2);
-    graphics_draw_line(ctx, point_on_circle(center, radius - length, angle),
-                       point_on_circle(center, radius, angle));
+    graphics_draw_line(ctx, inner, outer);
   }
 }
 
@@ -98,8 +117,8 @@ static void draw_dial(GContext *ctx, GPoint center, int radius) {
 // ---------------------------------------------------------------------------
 
 static void create_hand_paths(int radius) {
-  int hour_len = radius * 55 / 100;
-  int minute_len = radius * 85 / 100;
+  int hour_len = radius * 58 / 100;
+  int minute_len = radius * 84 / 100;
   int hour_w = 9;
   int minute_w = 7;
 
@@ -164,9 +183,9 @@ static void canvas_update_proc(Layer *layer, GContext *ctx) {
   graphics_fill_rect(ctx, bounds, 0, GCornerNone);
 
   GPoint center = GPoint(bounds.size.w / 2, bounds.size.h / 2);
-  int radius = get_ring_radius(bounds);
+  int radius = get_dial_radius(bounds);
 
-  draw_dial(ctx, center, radius);
+  draw_dial(ctx, bounds, center);
 
   GRect logo_rect = GRect(center.x - LOGO_W / 2, center.y - LOGO_H / 2,
                           LOGO_W, LOGO_H);
@@ -200,7 +219,7 @@ static void main_window_load(Window *window) {
 
   s_logo = gbitmap_create_with_resource(LOGO_RESOURCE);
 
-  create_hand_paths(get_ring_radius(bounds));
+  create_hand_paths(get_dial_radius(bounds));
 
   s_canvas = layer_create(bounds);
   layer_set_update_proc(s_canvas, canvas_update_proc);
