@@ -4,9 +4,7 @@ A minimal analog watchface for the **40th Chaos Communication Congress (40C3)**,
 built with the Pebble SDK for **Pebble Time 2 (emery)** and
 **Pebble Time (basalt)**.
 
-![40c3-Watchface Time]{screenshot_basalt.png "Pebble Time"}
-
-![40c3-Watchface Time 2]{screenshot_emery.png "Pebble Time 2"}
+![40c3-Watchface Time 2](screenshot_emery.png "Pebble Time 2")
 
 The green 40C3 logo from the official styleguide sits in the centre of the
 dial; the hands run on top of it.
