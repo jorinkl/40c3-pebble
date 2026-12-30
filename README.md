@@ -49,6 +49,17 @@ pebble screenshot --no-open --emulator basalt screenshot_basalt.png
 
 ```
 
+## Run on own Watch (Time / Time 2)
+
+Make sure your watch is connected to the pebble app. 
+In the App go to Settings -> Connection -> Use LAN Developer Connection
+Then activate Developer Connection for your Device: Devices -> Developer Connection
+You need to run the ``pebble install`` command while supplying your phones ip adress.
+
+```sh
+pebble install --phone <YOUR_IP>
+```
+
 ## Credits
 
 Logo, colours and style guidance: 40C3 design team, CC0 1.0.
