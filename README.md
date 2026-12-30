@@ -44,25 +44,7 @@ pebble install --emulator emery
 pebble install --emulator basalt
 pebble screenshot --no-open --emulator emery screenshot_emery.png
 pebble screenshot --no-open --emulator basalt screenshot_basalt.png
-```
 
-## Verified
-
-- Hand angles match the emulator clock (minute ±1°, hour ±1° from rasterisation).
-- Nothing clipped: 3 px margin left/top, 2 px right/bottom; the logo keeps
-  ≈2 px clearance to the 12/6 markers.
-- Heap: 18,312 B used / 0 B leaked (emery), 10,696 B used / 0 B leaked (basalt)
-  after repeated installs; no errors in the logs.
-
-## Files
-
-```
-src/c/main.c              watchface implementation
-resources/images/         rendered logo bitmaps
-assets/40C3_Logo_0.svg    official logo source (CC0)
-screenshot_emery.png      emery screenshot (200×228)
-screenshot_basalt.png     basalt screenshot (144×168)
-3x_screenshot_*.png       3× nearest-neighbour enlargements
 ```
 
 ## Credits
